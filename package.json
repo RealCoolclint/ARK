@@ -1,0 +1,34 @@
+{
+  "name": "ark",
+  "version": "1.0.0",
+  "description": "Archive - Record - Keeper · Tranquility Suite",
+  "main": "main.js",
+  "author": "Martin Pavloff — Cellule Vidéo L'Étudiant",
+  "scripts": {
+    "start": "electron .",
+    "dist": "CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac dir"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "archiver": "^6.0.2",
+    "fs-extra": "^11.3.4",
+    "keytar": "^7.9.0"
+  },
+  "build": {
+    "appId": "fr.letudiant.ark",
+    "productName": "ARK",
+    "mac": {
+      "target": "dir"
+    },
+    "asar": false,
+    "npmRebuild": false,
+    "files": [
+      "**/*",
+      "!node_modules/.cache"
+    ],
+    "extraResources": []
+  }
+}

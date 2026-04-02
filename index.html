@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://realcoolclint.github.io; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://raw.githubusercontent.com; media-src 'self'; connect-src 'self' https://raw.githubusercontent.com;">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://realcoolclint.github.io/tranquility-core/tranquility-core.css">
+  <link rel="stylesheet" href="styles.css">
+  <title>ARK</title>
+  <script>
+    (function() {
+      var d = new Date();
+      var dd = String(d.getDate()).padStart(2, '0');
+      var mm = String(d.getMonth() + 1).padStart(2, '0');
+      var yy = String(d.getFullYear()).slice(-2);
+      window.APP_VERSION = 'V1.' + dd + '.' + mm + '.' + yy;
+    })();
+  </script>
+</head>
+<body>
+
+<!-- MERCURY OPENING -->
+<div id="splash">
+  <canvas id="dot-grid" style="position:absolute;inset:0;opacity:0;"></canvas>
+  <svg id="ring-svg" viewBox="0 0 260 260"
+       style="position:absolute;width:260px;height:260px;transform:translate(-50%,-50%) rotate(-90deg);left:50%;top:50%;opacity:0;">
+    <circle cx="130" cy="130" r="122" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+    <circle cx="130" cy="130" r="115" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"
+            stroke-linecap="round" stroke-dasharray="722" stroke-dashoffset="722" id="ring-draw"/>
+    <circle cx="130" cy="130" r="108" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+  </svg>
+  <img id="patch-el" src="assets/patch.png" style="width:155px;height:155px;border-radius:50%;object-fit:cover;opacity:0;transform:scale(0.88) rotate(5deg);position:relative;z-index:2;">
+  <div id="ver-el" style="color:white;font-family:'Lato',sans-serif;font-weight:700;font-size:7.5px;text-transform:uppercase;letter-spacing:0.22em;margin-top:22px;opacity:0;position:relative;z-index:2;"></div>
+  <div id="flash-el" style="position:absolute;inset:0;background:white;opacity:0;pointer-events:none;z-index:10;"></div>
+</div>
+
+<div class="title-bar"></div>
+<div id="profile-selector-screen" class="profile-selector-screen" aria-label="Sélecteur de profil" role="dialog" aria-modal="true">
+  <div id="ps-offline-badge" class="ps-offline-badge" hidden>HORS LIGNE</div>
+  <div class="ps-card" role="document">
+    <div class="ps-header">
+      <img id="ps-app-patch" class="ps-app-patch" src="assets/patch.png" alt="Mission patch" />
+      <div class="ps-app-name">ARK</div>
+      <div class="ps-title">QUI SE CONNECTE&nbsp;?</div>
+    </div>
+    <div id="ps-profiles-grid" class="ps-profiles-grid" role="list"></div>
+    <div id="ps-empty-state" class="ps-empty-state" hidden>
+      <p>Aucun profil disponible.<br>Vérifiez votre connexion Internet.</p>
+    </div>
+    <div class="ps-duration-section">
+      <div class="ps-duration-label">RESTER CONNECTÉ&nbsp;:</div>
+      <div class="ps-duration-options" role="radiogroup">
+        <label class="ps-duration-option">
+          <input type="radio" name="ps-duration" value="today" />
+          <span class="ps-duration-btn">AUJOURD'HUI</span>
+        </label>
+        <label class="ps-duration-option">
+          <input type="radio" name="ps-duration" value="7days" checked />
+          <span class="ps-duration-btn">7 JOURS</span>
+        </label>
+        <label class="ps-duration-option">
+          <input type="radio" name="ps-duration" value="always" />
+          <span class="ps-duration-btn">TOUJOURS</span>
+        </label>
+      </div>
+    </div>
+    <button id="ps-connect-btn" class="ps-connect-btn" disabled>SE CONNECTER</button>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app-shell" class="app-shell" style="opacity:0;">
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="top-bar-brand">
+      <img src="assets/patch.png" class="app-patch-header" alt="ARK">
+      <span class="header-title">ARK</span>
+      <div class="header-sep"></div>
+      <span class="header-version" id="app-version"></span>
+    </div>
+    <div class="top-bar-nav"></div>
+    <div class="top-bar-actions">
+      <div id="user-avatar-wrap" class="user-avatar-wrap" style="display:none;">
+        <img id="user-avatar" class="app-patch-header" src="" alt="">
+        <span id="user-name" style="font-family:'Lato',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--text-secondary);"></span>
+      </div>
+      <button id="params-change-profile" class="btn btn-ghost btn-sm" style="display:none;">Changer de profil</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="app-main">
+
+    <!-- ZONE DROP -->
+    <section id="drop-zone" class="drop-zone">
+      <div class="drop-inner">
+        <p class="drop-label">GLISSE UN DOSSIER PROJET ICI</p>
+        <p class="drop-sub">OU</p>
+        <button id="btn-pick" class="btn-primary">Choisir un dossier</button>
+      </div>
+    </section>
+
+    <!-- ANALYSE -->
+    <section id="section-analyse" class="section-card" style="display:none;">
+      <div class="card-header">
+        <h3>Dossier sélectionné</h3>
+        <button id="btn-reset" class="btn-ghost btn-sm">✕ Réinitialiser</button>
+      </div>
+      <div id="folder-info" class="folder-info"></div>
+      <div id="analyse-result" class="analyse-result"></div>
+    </section>
+
+    <!-- MONDAY LINK -->
+    <section id="section-monday" class="section-card" style="display:none;">
+      <div class="card-header">
+        <h3>Lier à un projet Monday</h3>
+        <span class="card-optional">Optionnel</span>
+      </div>
+      <div id="monday-list" class="monday-list"></div>
+    </section>
+
+    <!-- OPTIONS -->
+    <section id="section-options" class="section-card" style="display:none;">
+      <div class="card-header"><h3>Options d'archivage</h3></div>
+      <div class="options-row">
+        <label class="option-label">
+          <input type="radio" name="dest-mode" value="replace" checked>
+          <span>Remplacer l'original <span class="option-sub">(gain d'espace recommandé)</span></span>
+        </label>
+        <label class="option-label">
+          <input type="radio" name="dest-mode" value="keep-both">
+          <span>Garder les deux</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div id="section-cta" style="display:none;">
+      <button id="btn-archive" class="btn-launch">
+        <span>LANCER L'ARCHIVAGE</span>
+      </button>
+    </div>
+
+    <!-- PROGRESS -->
+    <section id="section-progress" class="section-card" style="display:none;">
+      <div class="card-header"><h3>ARCHIVAGE EN COURS…</h3></div>
+      <div class="progress-wrap">
+        <div id="progress-bar" class="progress-bar"><div id="progress-fill" class="progress-fill" style="width:0%"></div></div>
+        <p id="progress-label" class="progress-label">Initialisation…</p>
+      </div>
+    </section>
+
+    <!-- DONE -->
+    <section id="section-done" class="section-card section-done" style="display:none;">
+      <h3>ARCHIVAGE TERMINÉ</h3>
+      <p id="done-info" class="done-info"></p>
+      <button id="btn-new" class="btn-primary">Nouvel archivage</button>
+    </section>
+
+  </main>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
